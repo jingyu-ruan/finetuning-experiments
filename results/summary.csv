@@ -1,0 +1,5 @@
+condition,before_eval_loss,after_eval_loss,before_perplexity,after_perplexity,trainable_parameters,train_seconds,train_input_tokens_per_second,process_peak_rss_mib,gpu_peak_allocated_mib
+Full FT,1.81815,1.55494,6.16046,4.73483,1100048384,543.485,6.876,6828.08,
+LoRA r=64,1.81815,1.34101,6.16046,3.82291,50462720,115.149,32.454,4090.27,
+QLoRA r=64,1.83656,1.35986,6.27494,3.89566,50462720,133.987,27.891,4443.14,
+LoRA r=16,1.81815,1.331,6.16046,3.78481,12615680,100.363,37.235,3908.76,

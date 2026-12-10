@@ -15,6 +15,8 @@ All four conditions start from TinyLlama 1.1B Chat and use instruction–respons
 
 All adapters target the query, key, value, output, gate, up, and down projections in each decoder layer. Adapter scaling stays at alpha/rank = 2 and dropout stays at 0.05. The rank comparison keeps those settings, the optimizer, the learning rate, and the data fixed.
 
+QLoRA stores the weights of 154 linear layers in NF4 and quantizes their scaling constants. The run checks that those layers are quantized and frozen before training the adapters.
+
 Each condition uses Adafactor with eight steps of linear warmup, then a constant learning rate. Full fine-tuning uses a lower rate because all weights are updated. The comparison is between these training recipes. The recorded runs used an AMD EPYC 9V74 cloud CPU with two CPU threads and an 8 GiB memory limit.
 
 ## Evaluation
@@ -26,7 +28,22 @@ Each condition uses Adafactor with eight steps of linear warmup, then a constant
 
 ## Results
 
-The raw run files include before/after scores, optimizer step losses, trainable parameter counts, and a check that selected trainable parameter values changed.
+Each run completed 48 optimizer steps. The held-out scores cover 1,883 response tokens.
+
+| Condition | Perplexity before | Perplexity after | Train time (s) | Peak process RAM (GiB) | Trainable parameters |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full FT | 6.160 | 4.735 | 543.5 | 6.67 | 1,100,048,384 |
+| LoRA r=64 | 6.160 | 3.823 | 115.1 | 3.99 | 50,462,720 |
+| QLoRA r=64 | 6.275 | 3.896 | 134.0 | 4.34 | 50,462,720 |
+| LoRA r=16 | 6.160 | 3.785 | 100.4 | 3.82 | 12,615,680 |
+
+The dashed line shows the BF16 pretrained score. QLoRA's own pre-training score uses the quantized base.
+
+![Comparison of held-out perplexity, training time, peak process RAM, and trainable parameters](results/comparison.png)
+
+![Training response loss, smoothed over eight optimizer steps](results/training-loss.png)
+
+The raw JSON files record the split, configuration, losses, and parameter update checks. [Run files](results/) · [Summary CSV](results/summary.csv)
 
 ## Reproduce
 

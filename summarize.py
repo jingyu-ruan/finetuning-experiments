@@ -57,7 +57,7 @@ def write_csv(directory, runs):
             "gpu_peak_allocated_mib": run["gpu_peak_allocated_mib"],
         })
     with (directory / "summary.csv").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(summaries[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(summaries[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(summaries)
 
