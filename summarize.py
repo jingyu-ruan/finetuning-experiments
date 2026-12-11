@@ -53,7 +53,9 @@ def write_csv(directory, runs):
             "trainable_parameters": run["trainable_parameters"],
             "train_seconds": round(run["train_seconds"], 3),
             "train_input_tokens_per_second": round(run["train_input_tokens"] / run["train_seconds"], 3),
-            "process_peak_rss_mib": round(run["process_peak_rss_mib"], 2),
+            "process_peak_rss_mib": (
+                None if run["process_peak_rss_mib"] is None else round(run["process_peak_rss_mib"], 2)
+            ),
             "gpu_peak_allocated_mib": run["gpu_peak_allocated_mib"],
         })
     with (directory / "summary.csv").open("w", encoding="utf-8", newline="") as handle:

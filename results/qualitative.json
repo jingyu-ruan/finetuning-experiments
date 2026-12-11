@@ -1,0 +1,108 @@
+{
+  "protocol": {
+    "model": "TinyLlama/TinyLlama-1.1B-Chat-v1.0",
+    "model_revision": "fe8a4ea1ffedaf415f4da2f062534de366a451e6",
+    "seed": 2026,
+    "train_examples": 48,
+    "eval_examples": 48,
+    "max_length": 128,
+    "max_new_tokens": 120,
+    "warmup_steps": 8,
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "decoding": "greedy"
+  },
+  "prompts": [
+    {
+      "id": "overfitting",
+      "category": "concept",
+      "prompt": "Explain overfitting in simple terms."
+    },
+    {
+      "id": "ml-bullets",
+      "category": "instruction_following",
+      "prompt": "Describe machine learning in exactly three bullet points."
+    },
+    {
+      "id": "cats-mammals",
+      "category": "reasoning",
+      "prompt": "If all cats are mammals, are all mammals cats? Answer briefly and explain why."
+    },
+    {
+      "id": "seasons",
+      "category": "general_knowledge",
+      "prompt": "Why do we have different seasons?"
+    },
+    {
+      "id": "summarize",
+      "category": "summarization",
+      "prompt": "Summarize the following paragraph in two sentences.\n\nParameter-efficient fine-tuning methods such as LoRA keep most pretrained weights frozen and learn a small set of adapter parameters. This can reduce memory and compute during training, but the resulting model may still differ from full fine-tuning in how closely it matches held-out reference text."
+    },
+    {
+      "id": "api",
+      "category": "instruction_style",
+      "prompt": "Explain what an API is like I'm five years old."
+    }
+  ],
+  "conditions": [
+    {
+      "label": "Pretrained baseline",
+      "method": "base",
+      "rank": null,
+      "held_out_perplexity": 6.161186968558703,
+      "train_seconds": 0.0,
+      "trainable_parameters": 0,
+      "answers": {
+        "overfitting": "Overfitting is a phenomenon where the model trained on a small subset of the data (called the training set) becomes too similar to the data in the training set, leading to a loss of generalization ability. This means that the model is not able to generalize well to new data that is not part of the training set.\n\nIn simple terms, overfitting occurs when the model learns to predict the same output for the same input for a large number of training examples. This means that the model is not able to generalize well to new data that is not part of",
+        "ml-bullets": "Machine learning is a field that involves the use of algorithms and data to learn from and make predictions based on data. Here are three bullet points that describe machine learning in a concise and easy-to-understand way:\n\n1. Machine learning is the process of using algorithms to learn from data and make predictions.\n2. Machine learning algorithms are designed to identify patterns and relationships in data, allowing for more accurate predictions.\n3. Machine learning can be used in a variety of industries, from finance to healthcare to marketing.",
+        "cats-mammals": "If all cats are mammals, then all mammals are cats. Cats are mammals, and all mammals are cats. This is because cats are a type of mammal, and all mammals are animals that have fur, a digestive system, and a respiratory system. Therefore, all mammals are cats.",
+        "seasons": "The seasons are caused by the Earth's orbit around the Sun. The Earth's rotation around the Sun causes the Sun to move across the sky, causing the Sun to rise and set at different times throughout the year. The Earth's orbit around the Sun is a circle, and the Sun's position in the sky moves around the Earth's equator. This causes the seasons, which are the changes in the length of daylight and nighttime.\n\nThe seasons are caused by the Earth's rotation around the Sun, which causes the Sun to move across the sky.",
+        "summarize": "LoRA (Limited-Resource Adapter) is a parameter-efficient fine-tuning method that preserves most pretrained weights while learning a small set of adapter parameters. This approach can reduce memory and compute during training, but the resulting model may still differ from full fine-tuning in how closely it matches held-out reference text.",
+        "api": "An API (Application Programming Interface) is a set of functions, methods, or endpoints that allow two or more applications to communicate with each other. It is a set of rules and guidelines that define how data is exchanged between two applications.\n\nIn simple terms, an API is like a bridge between two applications. It allows one application to communicate with another application, without having to write code or understand the inner workings of the other application. This makes it easier to develop and maintain applications, as it reduces the need for manual coding and ensures that the two applications are"
+      }
+    },
+    {
+      "label": "LoRA r=16",
+      "method": "lora",
+      "rank": 16,
+      "dtype": "torch.bfloat16",
+      "held_out_perplexity_before": 6.163001044952092,
+      "held_out_perplexity_after": 3.7924983608640574,
+      "train_seconds": 17.131158099999993,
+      "trainable_parameters": 12615680,
+      "learning_rate": 0.0002,
+      "answers": {
+        "overfitting": "Overfitting is when the model is trained on a small portion of the data and then used to make predictions on new data. This can lead to poor generalization, as the model may not be able to accurately predict the outcome of new data. Overfitting can be prevented by using more data and by regularizing the model to prevent it from overfitting.",
+        "ml-bullets": "Machine learning is a field that involves the use of algorithms to learn from data and make predictions. It is a powerful tool for analyzing large amounts of data and identifying patterns and trends. Machine learning can be used in a variety of applications, including predictive maintenance, fraud detection, and personalized marketing.",
+        "cats-mammals": "All mammals are cats.",
+        "seasons": "The seasons are caused by the Earth's rotation around the sun. The seasons are caused by the Earth's rotation around the sun, which causes the Earth to spin on its axis. The Earth's rotation causes the sun to move across the sky, causing the seasons to occur.",
+        "summarize": "The parameter-efficient fine-tuning method LoRA is able to keep most pretrained weights frozen and learn a small set of adapter parameters, which can reduce memory and compute during training. However, the resulting model may still differ from full fine-tuning in how closely it matches held-out reference text.",
+        "api": "An API is a set of rules that define how data is exchanged between two applications or systems. It is a set of rules that define how data is exchanged between two applications or systems. An API is a set of rules that define how data is exchanged between two applications or systems. It is a set of rules that define how data is exchanged between two applications or systems. An API is a set of rules that define how data is exchanged between two applications or systems. It is a set of rules that define how data is exchanged between two applications or systems. An API is"
+      }
+    },
+    {
+      "label": "LoRA r=64",
+      "method": "lora",
+      "rank": 64,
+      "dtype": "torch.bfloat16",
+      "held_out_perplexity_before": 6.163001044952092,
+      "held_out_perplexity_after": 3.813537259593059,
+      "train_seconds": 17.69210320000002,
+      "trainable_parameters": 50462720,
+      "learning_rate": 0.0002,
+      "answers": {
+        "overfitting": "Overfitting is a problem in machine learning, where the model is trained on a small dataset and then used to make predictions on new data. This can lead to overfitting, where the model learns too much from the training data and does not generalize well to new data. Overfitting can lead to poor performance on new data, as the model may not be able to generalize well to new data.",
+        "ml-bullets": "Machine learning is a powerful tool that can be used to improve the performance of any system. It is a process that involves the use of algorithms to learn from data and make predictions. Machine learning can be used in a variety of applications, including:\n\n1. Predictive Analytics: Machine learning can be used to predict future events or outcomes based on historical data.\n\n2. Natural Language Processing: Machine learning can be used to analyze and understand natural language data, such as text or speech.\n\n3. Data Mining: Machine learning can be used to analyze large",
+        "cats-mammals": "All mammals are cats, as all mammals are mammals.",
+        "seasons": "The seasons are caused by the Earth's rotation around the sun. The seasons are caused by the Earth's rotation around the sun, which causes the Earth to spin on its axis and the sun to move around the Earth. The seasons are caused by the Earth's rotation around the sun, which causes the Earth to spin on its axis and the sun to move around the Earth.",
+        "summarize": "LoRA is a parameter-efficient fine-tuning method that can reduce memory and compute during training while still learning a small set of adapter parameters. However, the resulting model may still differ from full fine-tuning in how closely it matches held-out reference text.",
+        "api": "An API is a set of rules and guidelines that define how a software application or system should interact with other software applications or systems. An API is a set of rules and guidelines that define how a software application or system should interact with other software applications or systems."
+      }
+    }
+  ],
+  "notes": [
+    "Baseline uses the frozen pretrained chat model with no adapter training.",
+    "LoRA conditions reuse the same Alpaca split and Adafactor recipe as train.py.",
+    "Qualitative judgments are interpretive and are not a substitute for the held-out perplexity ranking."
+  ]
+}

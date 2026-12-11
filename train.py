@@ -3,18 +3,26 @@ import json
 import math
 import platform
 import random
-import resource
 import time
 from importlib.metadata import version
 from pathlib import Path
 
-import bitsandbytes as bnb
 import pyarrow.parquet as pq
 import torch
 from huggingface_hub import hf_hub_download
 from peft import LoraConfig, get_peft_model
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 from transformers.optimization import Adafactor
+
+try:
+    import bitsandbytes as bnb
+except ImportError:  # pragma: no cover - optional unless QLoRA is requested
+    bnb = None
+
+try:
+    import resource
+except ImportError:  # pragma: no cover - unavailable on Windows
+    resource = None
 
 
 MODEL = "TinyLlama/TinyLlama-1.1B-Chat-v1.0"
@@ -80,9 +88,53 @@ def prepare_examples(tokenizer, args):
     raise ValueError("Dataset contains too few eligible examples for the requested split")
 
 
+def peak_rss_mib():
+    if resource is not None:
+        usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        # Linux reports KiB; macOS reports bytes.
+        if platform.system() == "Darwin":
+            return usage / MIB
+        return usage / 1024
+    try:
+        import psutil
+
+        return psutil.Process().memory_info().peak_wset / MIB
+    except Exception:
+        pass
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class PROCESS_MEMORY_COUNTERS_EX(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+                ("PrivateUsage", ctypes.c_size_t),
+            ]
+
+        counters = PROCESS_MEMORY_COUNTERS_EX()
+        counters.cb = ctypes.sizeof(counters)
+        handle = ctypes.windll.kernel32.GetCurrentProcess()
+        if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
+            return counters.PeakWorkingSetSize / MIB
+    except Exception:
+        pass
+    return None
+
+
 def load_model(args):
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("A CUDA runtime and GPU are required for --device cuda")
+    if args.method == "qlora" and bnb is None:
+        raise RuntimeError("QLoRA requires bitsandbytes to be installed")
     dtype = torch.bfloat16
     if args.device == "cuda" and not torch.cuda.is_bf16_supported(including_emulation=False):
         dtype = torch.float32
@@ -103,7 +155,9 @@ def load_model(args):
     )
     model.config.use_cache = False
     dense_parameters = model.num_parameters()
-    quantized = [layer for layer in model.modules() if isinstance(layer, bnb.nn.Linear4bit)]
+    quantized = []
+    if bnb is not None:
+        quantized = [layer for layer in model.modules() if isinstance(layer, bnb.nn.Linear4bit)]
     if args.method == "qlora":
         if not quantized or not all(
             layer.weight.quant_state is not None
@@ -247,7 +301,7 @@ def main():
         "evaluation_row_ids": [example[0] for example in evaluation],
         "before": before,
         "after": after,
-        "process_peak_rss_mib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024,
+        "process_peak_rss_mib": peak_rss_mib(),
         **metrics,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
